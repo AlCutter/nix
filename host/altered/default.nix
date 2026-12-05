@@ -188,10 +188,10 @@ in
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
-    #inputs.ghostty.packages.${system}.default
     ghostty
     browsh
     brave
+    nodejs
 
     usbutils
     alsa-utils
@@ -279,11 +279,14 @@ in
     unrar
     p7zip
 
+    lutris
+    /*
     wineWow64Packages.stable
     wineWow64Packages.waylandFull
     wineWow64Packages.fonts
     winetricks
-
+    */
+    
     # Android
     #adb
     scrcpy
