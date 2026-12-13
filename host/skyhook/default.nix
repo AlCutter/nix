@@ -1,0 +1,206 @@
+# Edit this configuration file to define what should be installed on
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+
+{ nixpkgs, inputs, config, lib, pkgs, ... }:
+let
+#  unstableTarball =
+#    fetchTarball
+#      https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz;
+in
+{
+  imports =
+    [ # Include the results of the hardware scan.
+      ./hardware-configuration.nix
+    ];
+
+
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  nix = {
+    settings = {
+      extra-experimental-features = [
+      	"nix-command"
+	"flakes"
+      ];
+      trusted-users = [ "al" ];
+    };
+  };
+
+  # Optimize storage and automatic scheduled GC running
+  # If you want to run GC manually, use commands:
+  # `nix-store --optimize` for finding and eliminating redundant copies of identical store paths
+  # `nix-store --gc` for optimizing the nix store and removing unreferenced and obsolete store paths
+  # `nix-collect-garbage -d` for deleting old generations of user profiles
+  nix.settings.auto-optimise-store = true;
+  nix.optimise.automatic = true;
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+
+  networking = {
+    hostName = "skyhook";
+
+    useDHCP = lib.mkDefault true;
+
+    networkmanager = {
+      enable = true; 
+    };
+  };
+
+  time.timeZone = "Europe/London";
+
+  # Select internationalisation properties.
+  # i18n.defaultLocale = "en_US.UTF-8";
+  # console = {
+  #   font = "Lat2-Terminus16";
+  #   keyMap = "us";
+  #   useXkbConfig = true; # use xkb.options in tty.
+  # };
+
+  services.fwupd.enable = true;
+
+  # Enable the GNOME Desktop Environment.
+  # services.xserver.displayManager.gdm.enable = true;
+  # services.xserver.desktopManager.gnome.enable = true;
+  
+
+  # Configure keymap in X11
+  # services.xserver.xkb.layout = "us";
+  # services.xserver.xkb.options = "eurosign:e,caps:escape";
+
+  # Enable CUPS to print documents.
+  # services.printing.enable = true;
+
+  # Enable sound.
+  # services.pulseaudio.enable = true;
+  # OR
+  # services.pipewire = {
+  #   enable = true;
+  #   pulse.enable = true;
+  # };
+
+  # Enable touchpad support (enabled default in most desktopManager).
+
+  users.users.al = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" "video" "dialout" "networkmanager" "docker" "audio" ];
+     packages = with pkgs; [
+     ];
+     shell = pkgs.zsh;
+  };
+
+  programs = {
+    neovim = {
+      enable = true;
+      defaultEditor = true;
+      viAlias = true;
+      vimAlias = true;
+      withRuby = false;
+      withPython3 = true;
+    };
+
+    direnv.enable = true;
+    dconf.enable = true;
+    ssh.startAgent = true;
+    
+    zsh = {
+      enable = true;
+      ohMyZsh = {
+        enable = true;
+      };
+    };
+
+    # For running dynamically linked binaries
+    nix-ld.enable = true;
+    nix-ld.libraries = with pkgs; [
+      # Add missing libraries here, e.g.:
+      # stdenv.cc.cc
+      # openssl
+      # glib
+
+      # For OGP_G100_Tool (export limit device for battery)
+      libxcb
+      libz
+    ];
+  };
+    
+  fonts.packages = with pkgs; [
+   liberation_ttf
+   nerd-fonts.envy-code-r
+   roboto-mono
+   font-awesome
+  ];
+
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+  environment.systemPackages = with pkgs; [
+    usbutils
+
+    alacritty
+    btop
+    coreutils
+    curl
+    file
+    fuzzel
+    fzf
+    git
+    killall
+    lsof
+    nix-search
+    oh-my-zsh
+    picocom
+    starship
+    tmux
+    wget
+    neovim
+
+  ];
+
+  nixpkgs.config = {
+    allowUnfree = true;
+    packageOverrides = pkgs: with pkgs; {
+      unstable = import unstableTarball {
+        config = config.nixpkgs.config;
+      };
+    };
+  };
+
+
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
+
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  services.openssh.enable = true;
+
+  services = {
+    devmon.enable = true;
+    gvfs.enable = true;
+    udisks2.enable = true;
+    dbus.enable = true;
+  };
+
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  networking.firewall.enable = false;
+  system.stateVersion = "26.11";
+}
+

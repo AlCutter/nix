@@ -54,6 +54,14 @@
           }
         ];
       };
+      skyhook = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit nixpkgs; inputs = inputs; };
+        modules = [
+          ./host/base
+          ./host/skyhook
+        ];
+      };
       dangernix = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
