@@ -14,6 +14,7 @@ in
       inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-6th-gen
       ./hardware-configuration.nix
       ../../module/dev
+      ../../module/sdr
     ];
 
 
@@ -188,6 +189,8 @@ in
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
+    direwolf
+
     ghostty
     browsh
     brave
