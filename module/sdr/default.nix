@@ -60,6 +60,7 @@
     gqrx         # SDR receiver
     rtl-sdr      # RTL2832U utilities
     soapysdr-with-plugins     # Hardware abstraction layer
+    soapyremote
     wsjtx
   ];
 
