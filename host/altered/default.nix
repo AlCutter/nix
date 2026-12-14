@@ -25,6 +25,13 @@ in
     "luks-rpool-nvme-SAMSUNG_MZVLB512HAJQ-000L7_S3TNNF0K808752-part2".device = "/dev/disk/by-id/nvme-SAMSUNG_MZVLB512HAJQ-000L7_S3TNNF0K808752-part2";
   };
 
+  services.logind.settings.Login = {
+    HandlePowerKey = "suspend";
+    HandleLidSwitch = "suspend";              # on battery
+    HandleLidSwitchExternalPower = "ignore";  # on AC — stays awake
+    HandleLidSwitchDocked = "ignore";         # docked
+  };
+
   nix = {
     settings = {
       extra-experimental-features = [
