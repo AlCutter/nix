@@ -86,6 +86,9 @@ in
   #   pulse.enable = true;
   # };
 
+  # currently broken
+  # services.openwebrx.enable = true;
+
   # Enable touchpad support (enabled default in most desktopManager).
 
   users.users.al = {
