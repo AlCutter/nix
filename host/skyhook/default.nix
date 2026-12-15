@@ -127,16 +127,6 @@ in
 
     # For running dynamically linked binaries
     nix-ld.enable = true;
-    nix-ld.libraries = with pkgs; [
-      # Add missing libraries here, e.g.:
-      # stdenv.cc.cc
-      # openssl
-      # glib
-
-      # For OGP_G100_Tool (export limit device for battery)
-      libxcb
-      libz
-    ];
   };
     
   fonts.packages = with pkgs; [

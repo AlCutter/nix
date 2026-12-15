@@ -182,7 +182,7 @@ in
 
       # For OGP_G100_Tool (export limit device for battery)
       libxcb
-      libz
+      zlib
     ];
   };
     
@@ -307,15 +307,15 @@ in
     orca-slicer
 
     lean4
-    rocq-core_9_3
-    rocqPackages.bignums
-    rocqPackages.coq-lsp
-    rocqPackages.coqutil
+    #rocq-core_9_3
+    #rocqPackages.bignums
+    #rocqPackages.coq-lsp
+    #rocqPackages.coqutil
     # rocqPackages.Extlib
-    rocqPackages.stdlib
-    rocqPackages.stdpp
-    rocqPackages.ITree
-    rocqPackages.wasmcert
+    #rocqPackages.stdlib
+    #rocqPackages.stdpp
+    #rocqPackages.ITree
+    #rocqPackages.wasmcert
   ];
 
   nixpkgs.config = {
