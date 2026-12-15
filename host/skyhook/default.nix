@@ -94,6 +94,11 @@ in
      packages = with pkgs; [
      ];
      shell = pkgs.zsh;
+     # Headless host: sessions only arrive via RDP, which does not start a
+     # full systemd user login on its own. Linger keeps user@1000 (and thus
+     # /run/user/1000 plus the PipeWire sockets) available from boot, so the
+     # xrdp audio loader can always reach the user's PipeWire graph.
+     linger = true;
   };
 
   programs = {
@@ -229,10 +234,20 @@ in
         # NOTE: this option is typed `str`, so it must be a script string,
         # not a derivation; startwm.sh executes it directly.
         ''
+          # xrdp-sesman wipes the session environment and only re-adds a few
+          # variables plus whatever PAM exported. XDG_RUNTIME_DIR is only
+          # present when pam_systemd managed to validate /run/user/$UID during
+          # session setup -- on a fresh RDP-only login that races with the
+          # startup of user@.service. Without it, pw-cli/pactl cannot find the
+          # user's PipeWire graph, load_pw_modules.sh exits silently, and no
+          # xrdp-sink/xrdp-source nodes are ever created.
+          export XDG_RUNTIME_DIR="/run/user/\$(id -u)"
           # The module lives outside PipeWire's own module directory, so tell
           # the loader where to find libpipewire-module-xrdp.so.
           export PIPEWIRE_MODULE_DIR="${pipewire-module-xrdp}/lib/pipewire-0.3"
-          ${pipewire-module-xrdp}/libexec/pipewire-module-xrdp/load_pw_modules.sh || true
+          # sesman logs to /dev/null, so keep the loader's output somewhere
+          # visible; failures are otherwise completely silent.
+          ${pipewire-module-xrdp}/libexec/pipewire-module-xrdp/load_pw_modules.sh >>/tmp/xrdp-pipewire-load.log 2>&1 || true
           exec ${pkgs.xfce4-session}/bin/startxfce4
         '';
     };
