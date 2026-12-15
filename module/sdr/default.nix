@@ -56,13 +56,13 @@
 
   # SDR applications available in nixpkgs
   environment.systemPackages = with pkgs; [
-    sdrangel
     sdrpp        # Cross-platform SDR software
     gqrx         # SDR receiver
     rtl-sdr      # RTL2832U utilities
     soapysdr-with-plugins     # Hardware abstraction layer
     soapyremote
     wsjtx
+    wsjtz
   ];
 
   nixpkgs.config.allowUnfree = true;

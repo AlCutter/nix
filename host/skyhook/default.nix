@@ -193,6 +193,24 @@ in
     gvfs.enable = true;
     udisks2.enable = true;
     dbus.enable = true;
+
+    # Headless RDP access. xrdp bundles its own xorgxrdp backend, so this
+    # works without services.xserver. Sessions run a minimal i3 config that
+    # auto-starts Alacritty (Mod4+Return opens more terminals).
+    xrdp = {
+      enable = true;
+      openFirewall = true;
+      defaultWindowManager =
+        let
+          i3-config = pkgs.writeText "i3-xrdp-config" ''
+            set $mod Mod4
+            font pango:Liberation Sans 10
+            bindsym $mod+Return exec alacritty
+            exec --no-startup-id alacritty
+          '';
+        in
+        "${pkgs.i3}/bin/i3 -c ${i3-config}";
+    };
   };
 
   security.rtkit.enable = true;
