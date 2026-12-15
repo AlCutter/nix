@@ -56,6 +56,7 @@
 
   # SDR applications available in nixpkgs
   environment.systemPackages = with pkgs; [
+    sdrangel
     sdrpp        # Cross-platform SDR software
     gqrx         # SDR receiver
     rtl-sdr      # RTL2832U utilities
