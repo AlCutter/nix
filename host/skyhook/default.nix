@@ -163,6 +163,11 @@ in
     wget
     neovim
 
+    # CLI tools used by the xrdp audio session loader: pw-cli/pw-metadata
+    # (pipewire) and pactl (pulseaudio). PulseAudio is *not* the sound
+    # server here -- only its command line tools are used.
+    pipewire
+    pulseaudio
   ];
 
   nixpkgs.config = {
@@ -197,11 +202,18 @@ in
     # Headless RDP access. xrdp bundles its own xorgxrdp backend, so this
     # works without services.xserver. Sessions run a minimal i3 config that
     # auto-starts Alacritty (Mod4+Return opens more terminals).
+    #
+    # Audio uses neutrinolabs' pipewire-module-xrdp: at session start,
+    # load_pw_modules.sh creates xrdp-sink/xrdp-source nodes in the user's
+    # PipeWire graph (fed by the RDP client's audio channels) and makes them
+    # the defaults, so sound plays on / is captured from the remote client.
+    # The existing PipeWire virtual devices (see module/sdr) are untouched.
     xrdp = {
       enable = true;
       openFirewall = true;
       defaultWindowManager =
         let
+          pipewire-module-xrdp = pkgs.callPackage ../../pkgs/pipewire-module-xrdp/package.nix { };
           i3-config = pkgs.writeText "i3-xrdp-config" ''
             set $mod Mod4
             font pango:Liberation Sans 10
@@ -209,7 +221,15 @@ in
             exec --no-startup-id alacritty
           '';
         in
-        "${pkgs.i3}/bin/i3 -c ${i3-config}";
+        # NOTE: this option is typed `str`, so it must be a script string,
+        # not a derivation; startwm.sh executes it directly.
+        ''
+          # The module lives outside PipeWire's own module directory, so tell
+          # the loader where to find libpipewire-module-xrdp.so.
+          export PIPEWIRE_MODULE_DIR="${pipewire-module-xrdp}/lib/pipewire-0.3"
+          ${pipewire-module-xrdp}/libexec/pipewire-module-xrdp/load_pw_modules.sh || true
+          exec ${pkgs.i3}/bin/i3 -c ${i3-config}
+        '';
     };
   };
 
