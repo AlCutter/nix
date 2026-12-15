@@ -35,6 +35,26 @@
                 };
               };
             }
+            {
+              name = "libpipewire-module-loopback";
+              args = {
+                "audio.position" = "FL,FR";
+                "capture.props" = {
+                  "media.class" = "Audio/Sink";
+                  "node.name" = "loopback-sink-2";
+                  "node.description" = "Loopback Virtual Sink 2";
+                  # Make it selectable in desktop audio controls
+                  "device.description" = "Loopback Virtual Sink 2";
+                  "device.class" = "sound";
+                  "device.icon-name" = "audio-card";
+                  "node.virtual" = false;
+                };
+                "playback.props" = {
+                  "node.name" = "loopback-sink-2.output";
+                  "node.passive" = true;
+                };
+              };
+            }
           ];
         };
       };
