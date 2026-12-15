@@ -199,9 +199,20 @@ in
     udisks2.enable = true;
     dbus.enable = true;
 
+    # The XFCE module enables gnome-keyring by default, which drags in
+    # gcr-ssh-agent; that conflicts with programs.ssh.startAgent, which this
+    # host uses, so keep the GCR agent off.
+    gnome.gcr-ssh-agent.enable = false;
+
+    # XFCE desktop, used for RDP sessions (see xrdp below). No display
+    # manager is enabled -- sessions come in via xrdp, not a local greeter.
+    xserver = {
+      enable = true;
+      desktopManager.xfce.enable = true;
+    };
+
     # Headless RDP access. xrdp bundles its own xorgxrdp backend, so this
-    # works without services.xserver. Sessions run a minimal i3 config that
-    # auto-starts Alacritty (Mod4+Return opens more terminals).
+    # works without a local X server running. Sessions run XFCE.
     #
     # Audio uses neutrinolabs' pipewire-module-xrdp: at session start,
     # load_pw_modules.sh creates xrdp-sink/xrdp-source nodes in the user's
@@ -214,12 +225,6 @@ in
       defaultWindowManager =
         let
           pipewire-module-xrdp = pkgs.callPackage ../../pkgs/pipewire-module-xrdp/package.nix { };
-          i3-config = pkgs.writeText "i3-xrdp-config" ''
-            set $mod Mod4
-            font pango:Liberation Sans 10
-            bindsym $mod+Return exec alacritty
-            exec --no-startup-id alacritty
-          '';
         in
         # NOTE: this option is typed `str`, so it must be a script string,
         # not a derivation; startwm.sh executes it directly.
@@ -228,7 +233,7 @@ in
           # the loader where to find libpipewire-module-xrdp.so.
           export PIPEWIRE_MODULE_DIR="${pipewire-module-xrdp}/lib/pipewire-0.3"
           ${pipewire-module-xrdp}/libexec/pipewire-module-xrdp/load_pw_modules.sh || true
-          exec ${pkgs.i3}/bin/i3 -c ${i3-config}
+          exec ${pkgs.xfce4-session}/bin/startxfce4
         '';
     };
   };
